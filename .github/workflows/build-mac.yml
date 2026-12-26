@@ -1,0 +1,21 @@
+name: Build 284 ROOM (macOS)
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+      - name: Build
+        run: cmake --build build --config Release -j4
+      - name: Package VST3 + AU
+        run: |
+          mkdir -p dist
+          cp -R "build/Room284_artefacts/Release/VST3/284 ROOM.vst3" dist/
+          cp -R "build/Room284_artefacts/Release/AU/284 ROOM.component" dist/ || true
+          cd dist && zip -r ../284-ROOM-mac.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 284-ROOM-mac
+          path: 284-ROOM-mac.zip
